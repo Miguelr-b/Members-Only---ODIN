@@ -92,7 +92,7 @@ async function getAllMessages(order) {
 async function postMessage(idUser, message) {
   await pool.query("INSERT INTO message (title, date_posted, content, user_id) VALUES ($1, $2, $3, $4)", 
     [ message.title, 
-      new Date(),
+      message.date_posted,
       message.content,
       idUser, 
     ]);

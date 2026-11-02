@@ -4,10 +4,19 @@ const passport = require("passport");
 const bcrypt = require("bcryptjs");
 
 const registerRules = [
-  body("username").trim().notEmpty().withMessage("Username é obrigatório."),
-  body("name").trim().notEmpty().withMessage("Nome é obrigatório."),
-  body("email").trim().isEmail().withMessage("Email inválido."),
-  body("password").isLength({ min: 6 }).withMessage("Senha com no mínimo 6 caracteres."),
+  body("username").trim().notEmpty().withMessage("Username is required."),
+  body("name").trim().notEmpty().withMessage("Name is required."),
+  body("email").trim().isEmail().withMessage("Email invalid."),
+  body("password")
+    .isLength({ min: 8 })
+    .withMessage("Password with at least 8 characters.")
+    .isStrongPassword({
+      minLowercase: 1,
+      minUppercase: 1,
+      minNumbers: 1,
+      minSymbols: 1 
+    })
+    .withMessage("Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character.")
 ];
 
 async function getRegister(req, res) {

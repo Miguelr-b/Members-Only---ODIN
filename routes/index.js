@@ -1,10 +1,9 @@
 const express = require("express");
-const router = express.Router();
+const indexRouter = express.Router();
+const indexController = require("../controllers/indexController");
 
-//app.get("/", (req, res) => res.render("index"));
-router.route("/").get((req, res) => {
-  res.render("home", { login: "login", signup: "signup", messages: "" });
-});
+indexRouter.get("/", indexController.getMessages); 
 
 
-module.exports = router;
+
+module.exports = indexRouter;

@@ -6,6 +6,20 @@
     <title>Document</title>
 </head>
 <body>
+    <h1>Messages</h1>
+    <% if (locals.user) {%>
+    <h1>WELCOME BACK <%= user.username %></h1>
+    <a href="/user/logout">LOG OUT</a>
+  <% } else { %>
+    <a href="/user/login"><h1>please log in</h1></a>
     
+  <%}%>
+
+
+    <% messages.forEach((message) => { %>
+        <div class="card-image">
+            <%= message.title %>
+        </div>
+    <% }) %>
 </body>
 </html>
