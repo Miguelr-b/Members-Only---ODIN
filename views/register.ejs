@@ -1,28 +1,83 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Cadastro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign up · Murmur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <script src="/js/ui.js"></script>
 </head>
-<body>
-  <h1>Cadastro</h1>
+<body class="auth-page">
+  <header class="header">
+    <a href="/" class="brand">Murmur</a>
 
-  <% if (locals.errors && errors.length) { %>
-    <ul style="color: red;">
-      <% errors.forEach(e => { %>
-        <li><%= e.msg %></li>
-      <% }) %>
-    </ul>
-  <% } %>
+    <div class="header-actions">
+      <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle dark and light theme" title="Toggle theme">
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/>
+          <line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      </button>
+    </div>
+  </header>
 
-  <form action="/user/register" method="POST">
-    <label>Username <input name="username" required value="<%= (locals.values && values.username) || '' %>"></label><br>
-    <label>Nome <input name="name" required value="<%= (locals.values && values.name) || '' %>"></label><br>
-    <label>Email <input name="email" type="email" required value="<%= (locals.values && values.email) || '' %>"></label><br>
-    <label>Senha <input name="password" type="password" required></label><br>
-    <button type="submit">Cadastrar</button>
-  </form>
+  <main class="auth-main">
+    <section class="auth-card">
+      <h1 class="auth-title">Sign up</h1>
+      <p class="auth-subtitle">Create your account to start posting.</p>
 
-  <p>Já tem conta? <a href="/user/login">Entrar</a></p>
+      <% if (locals.errors && errors.length) { %>
+        <ul class="auth-errors" role="alert">
+          <% errors.forEach((e) => { %>
+            <li><%= e.msg %></li>
+          <% }) %>
+        </ul>
+      <% } %>
+
+      <form action="/user/register" method="POST" class="auth-form">
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" required autofocus
+                 value="<%= (locals.values && values.username) || '' %>">
+        </div>
+
+        <div class="field">
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" autocomplete="name" required
+                 value="<%= (locals.values && values.name) || '' %>">
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required
+                 value="<%= (locals.values && values.email) || '' %>">
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="new-password"
+                 minlength="6" placeholder="At least 6 characters" required>
+        </div>
+
+        <button type="submit" class="btn btn-block">Create account</button>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a href="/user/login">Log in</a></p>
+    </section>
+  </main>
 </body>
 </html>

@@ -39,14 +39,14 @@ async function updateUser(id, user) {
          name = $2,
          email = $3,
          password = $4,
-         membership = $5,
+         membership = $5
      WHERE id = $6`,
     [
-      product.name,
-      product.description,
-      product.code,
-      product.price,
-      product.coin,
+      user.name,
+      user.description,
+      user.code,
+      user.price,
+      user.coin,
       id,
     ]
   );
@@ -71,7 +71,7 @@ async function deleteUser(id) {
 async function giveMemberShip(id, user) {
   const { rowCount } = await pool.query(
     `UPDATE users
-     SET membership = 'member',
+     SET membership = 'member'
      WHERE id = $1`,
     [id,]
   );
@@ -84,8 +84,27 @@ async function giveMemberShip(id, user) {
 
 // MESSAGE
 
-async function getAllMessages(order) {
-  const { rows } = await pool.query("SELECT * FROM message ORDER BY $1", [order]);
+async function getAllMessages(order, userId) {
+  const orders = {
+    newest: "m.date_posted DESC",
+    oldest: "m.date_posted ASC",
+    most_liked: "likes DESC, m.date_posted DESC",
+    least_liked: "likes ASC, m.date_posted DESC",
+  };
+  const orderBy = orders[order] ?? orders.newest;
+
+  const { rows } = await pool.query(
+    `SELECT m.id, m.title, m.content, m.date_posted,
+            u.name AS author_name, u.username AS author_username,
+            COUNT(l.user_id)::int AS likes,
+            COALESCE(BOOL_OR(l.user_id = $1), false) AS liked_by_me
+     FROM message m
+     JOIN users u ON u.id = m.user_id
+     LEFT JOIN message_likes l ON l.message_id = m.id
+     GROUP BY m.id, u.id
+     ORDER BY ${orderBy}`,
+    [userId ?? null]
+  );
   return rows;
 }
 
@@ -125,6 +144,14 @@ async function unlikeMessage(userId, messageId) {
   );
 }
 
+async function hasUserLiked(userId, messageId) {
+  const { rowCount } = await pool.query(
+    "SELECT 1 FROM message_likes WHERE user_id = $1 AND message_id = $2",
+    [userId, messageId]
+  );
+  return rowCount > 0;
+}
+
 module.exports = {
     getUserById,
     getByUsername,
@@ -138,5 +165,6 @@ module.exports = {
     postMessage,
     deleteMessage,
     likeMessage,
-    unlikeMessage
+    unlikeMessage,
+    hasUserLiked
 };

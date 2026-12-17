@@ -1,25 +1,142 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Murmur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/ui.js"></script>
 </head>
 <body>
-    <h1>Messages</h1>
-    <% if (locals.user) {%>
-    <h1>WELCOME BACK <%= user.username %></h1>
-    <a href="/user/logout">LOG OUT</a>
-  <% } else { %>
-    <a href="/user/login"><h1>please log in</h1></a>
-    
-  <%}%>
+  <%
+    const isLogged = !!locals.user;
+    const isMember = isLogged && user.membership === 'member';
+    const currentOrder = locals.order || 'newest';
+    const sortOptions = [
+      { value: 'newest',      label: 'Newest' },
+      { value: 'oldest',      label: 'Oldest' },
+      { value: 'most_liked',  label: 'Most liked' },
+      { value: 'least_liked', label: 'Least liked' },
+    ];
+  %>
 
+  <header class="header">
+    <a href="/" class="brand">Murmur</a>
 
-    <% messages.forEach((message) => { %>
-        <div class="card-image">
-            <%= message.title %>
-        </div>
-    <% }) %>
+    <div class="header-actions">
+      <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle dark and light theme" title="Toggle theme">
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="5"/>
+          <line x1="12" y1="1" x2="12" y2="3"/>
+          <line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/>
+          <line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      </button>
+
+      <% if (isLogged) { %>
+        <details class="menu">
+          <summary class="avatar" aria-label="Account menu" title="<%= user.username %>">
+            <% if (user.avatar_url) { %>
+              <img src="<%= user.avatar_url %>" alt="">
+            <% } else { %>
+              <%= user.username.charAt(0).toUpperCase() %>
+            <% } %>
+          </summary>
+
+          <div class="menu-panel">
+            <p class="menu-user">@<%= user.username %></p>
+            <a href="/user/profile" class="menu-item">Profile</a>
+            <% if (!isMember) { %>
+              <a href="/user/membership" class="menu-item">Join membership</a>
+            <% } %>
+            <form action="/user/logout" method="POST">
+              <button type="submit" class="menu-item">Log out</button>
+            </form>
+          </div>
+        </details>
+      <% } else { %>
+        <a href="/user/login" class="btn">Log in or sign up</a>
+      <% } %>
+    </div>
+  </header>
+
+  <main class="feed-wrap">
+    <nav class="sort" aria-label="Sort messages">
+      <span class="sort-label">Sort by</span>
+      <% sortOptions.forEach((option) => { %>
+        <a href="/?order=<%= option.value %>"
+           class="chip <%= currentOrder === option.value ? 'is-active' : '' %>"
+           <%- currentOrder === option.value ? 'aria-current="true"' : '' %>><%= option.label %></a>
+      <% }) %>
+    </nav>
+
+    <section class="feed">
+      <% if (messages.length === 0) { %>
+        <p class="empty">No messages yet. Be the first to say something.</p>
+      <% } %>
+
+      <% messages.forEach((message) => {
+           const authorName = isMember ? message.author_name : 'Anonymous';
+           const authorUsername = isMember ? message.author_username : 'anonymous';
+           const posted = new Date(message.date_posted);
+      %>
+        <article class="card">
+          <div class="card-author">
+            <span class="author-name"><%= authorName %></span>
+            <span class="author-username">@<%= authorUsername %></span>
+          </div>
+
+          <h2 class="card-title"><%= message.title %></h2>
+          <p class="card-content"><%= message.content %></p>
+
+          <div class="card-foot">
+            <time datetime="<%= posted.toISOString() %>">
+              <%= posted.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+            </time>
+
+            <% if (isMember) { %>
+              <form action="/message/<%= message.id %>/like" method="POST">
+                <button type="submit" class="like <%= message.liked_by_me ? 'liked' : '' %>"
+                        aria-pressed="<%= message.liked_by_me ? 'true' : 'false' %>"
+                        aria-label="<%= message.liked_by_me ? 'Remove like' : 'Like' %>">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                  </svg>
+                  <span><%= message.likes %></span>
+                </button>
+              </form>
+            <% } else { %>
+              <span class="like like-static" title="Only members can like">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+                <span><%= message.likes %></span>
+              </span>
+            <% } %>
+          </div>
+        </article>
+      <% }) %>
+    </section>
+  </main>
+
+  <% if (isLogged) { %>
+    <a href="/message/new" class="fab" aria-label="New message" title="New message">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+    </a>
+  <% } %>
 </body>
 </html>

@@ -51,6 +51,8 @@ async function register(req, res) {
 }
 
 function getLogin(req, res) {
+  if (req.isAuthenticated()) return res.redirect("/");
+
   const messages = req.session.messages || [];
   req.session.messages = [];
   res.render("login", { messages });

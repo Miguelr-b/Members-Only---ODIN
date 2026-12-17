@@ -1,18 +1,18 @@
 const db = require("../models/queries");
 const { body, validationResult } = require("express-validator");
-const passport = require("passport");
-const bcrypt = require("bcryptjs");
 
 const addMessageRules = [
-  body("title").trim().notEmpty().withMessage("Title is required"),
-  body("content").trim().notEmpty().withMessage("Content is required"),
+  body("title").trim().notEmpty().withMessage("Title is required.")
+    .isLength({ max: 100 }).withMessage("Title can have at most 100 characters."),
+  body("content").trim().notEmpty().withMessage("Message is required.")
+    .isLength({ max: 1000 }).withMessage("Message can have at most 1000 characters."),
 ];
 
 async function getNewMessage(req, res) {
     return res.render("newmessage", { errors: [], values: {} });
 }
 
-// check if is working the user_id
+
 async function newMessage(req, res) {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -34,26 +34,41 @@ async function newMessage(req, res) {
   res.redirect("/");
 }
 
-function getLogin(req, res) {
-  const messages = req.session.messages || [];
-  req.session.messages = [];
-  res.render("login", { messages });
+async function toggleLike(req, res) {
+  if (req.user.membership !== "member") {
+    return res.status(403).send("Only members can like messages");
+  }
+
+  const messageId = Number(req.params.id);
+  if (!Number.isInteger(messageId) || messageId < 1) {
+    return res.status(404).send("Message not found");
+  }
+
+  const userId = req.user.id;
+
+  try {
+    if (await db.hasUserLiked(userId, messageId)) {
+      await db.unlikeMessage(userId, messageId);
+    } else {
+      await db.likeMessage(userId, messageId);
+    }
+  } catch (err) {
+    if (err.code === "23503") { 
+      return res.status(404).send("Message not found");
+    }
+    throw err;
+  }
+
+  res.redirect(req.get("Referer") || "/");
 }
-
-const login = passport.authenticate("local", {
-  successRedirect: "/",
-  failureRedirect: "/user/login",
-  failureMessage: true,
-});
-
-async function logout(req, res, next) {
-    req.logout(err => {
-        if (err) return next(err);
-        res.redirect("/");
-    })
-}
-
 
 
 module.exports = {
+  addMessageRules,
+  ensureAuthenticated,
+
+  getNewMessage,
+  newMessage,
+
+  toggleLike
 };
