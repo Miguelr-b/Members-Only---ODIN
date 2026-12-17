@@ -27,8 +27,8 @@ app.use( "/", homeRouter);
 const userRouter = require('./routes/user');
 app.use( "/user", userRouter);
 
-//const messageRouter = require('./routes/message');
-//app.use( "/message", messageRouter);
+const messageRouter = require('./routes/message');
+app.use( "/message", messageRouter);
 
 
 app.use((req, res) => {

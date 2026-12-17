@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/auth.css">
   <script src="/js/ui.js"></script>
 </head>
 <body>
@@ -56,9 +57,9 @@
 
           <div class="menu-panel">
             <p class="menu-user">@<%= user.username %></p>
-            <a href="/user/profile" class="menu-item">Profile</a>
+            <button type="button" class="menu-item" data-open-modal="profile-modal">Profile</button>
             <% if (!isMember) { %>
-              <a href="/user/membership" class="menu-item">Join membership</a>
+              <button type="button" class="menu-item" data-open-modal="membership-modal">Join membership</button>
             <% } %>
             <form action="/user/logout" method="POST">
               <button type="submit" class="menu-item">Log out</button>
@@ -137,6 +138,74 @@
         <line x1="5" y1="12" x2="19" y2="12"/>
       </svg>
     </a>
+
+    <dialog id="profile-modal" class="modal" aria-labelledby="profile-title">
+      <div class="modal-body">
+        <button type="button" class="icon-btn modal-close" data-close-modal aria-label="Close">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+
+        <div class="profile-head">
+          <div class="avatar avatar-lg">
+            <% if (user.avatar_url) { %>
+              <img src="<%= user.avatar_url %>" alt="">
+            <% } else { %>
+              <%= user.username.charAt(0).toUpperCase() %>
+            <% } %>
+          </div>
+          <div>
+            <h2 id="profile-title" class="profile-name"><%= user.name %></h2>
+            <p class="profile-username">@<%= user.username %></p>
+          </div>
+        </div>
+
+        <dl class="profile-list">
+          <div>
+            <dt>Email</dt>
+            <dd><%= user.email %></dd>
+          </div>
+          <div>
+            <dt>Membership</dt>
+            <dd>
+              <span class="badge <%= isMember ? 'badge-member' : '' %>"><%= isMember ? 'Member' : 'Not a member' %></span>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </dialog>
+
+    <% if (!isMember) { %>
+      <dialog id="membership-modal" class="modal" aria-labelledby="membership-title">
+        <div class="modal-body">
+          <button type="button" class="icon-btn modal-close" data-close-modal aria-label="Close">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+
+          <h2 id="membership-title" class="auth-title">Join membership</h2>
+          <p class="auth-subtitle">Enter the secret key to see who writes the messages and to like them.</p>
+
+          <p id="membership-error" class="auth-errors" role="alert" hidden></p>
+
+          <form id="membership-form" action="/user/membership" method="POST" class="auth-form">
+            <div class="field">
+              <label for="secret">Secret key</label>
+              <input id="secret" name="secret" type="password" autocomplete="off" required autofocus>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-ghost" data-close-modal>Cancel</button>
+              <button type="submit" class="btn">Join</button>
+            </div>
+          </form>
+        </div>
+      </dialog>
+    <% } %>
   <% } %>
 </body>
 </html>

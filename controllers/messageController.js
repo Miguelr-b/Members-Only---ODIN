@@ -1,5 +1,7 @@
 const db = require("../models/queries");
 const { body, validationResult } = require("express-validator");
+const { ensureAuthenticated } = require("../middlewares/auth");
+
 
 const addMessageRules = [
   body("title").trim().notEmpty().withMessage("Title is required.")
