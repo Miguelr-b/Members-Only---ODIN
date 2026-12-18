@@ -7,3 +7,5 @@ module.exports = new Pool({
   database: process.env.DB_DATABASE,
   port: 5432,
 });
+pool.on("error", (err) => console.error("Idle client error", err.message));
+module.exports = pool;
