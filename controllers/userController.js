@@ -70,6 +70,13 @@ async function logout(req, res, next) {
         res.redirect("/");
     })
 }
+async function joinMembership(req, res) {
+  if (req.body.secret !== process.env.MEMBERSHIP_SECRET) {
+    return res.status(400).json({ error: "Wrong key. Try again." });
+  }
+  await db.giveMemberShip(req.user.id);
+  res.json({ ok: true });
+}
 
 
 
@@ -83,4 +90,5 @@ module.exports = {
     logout,
 
     registerRules,
+    joinMembership
 };

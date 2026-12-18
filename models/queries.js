@@ -67,17 +67,16 @@ async function deleteUser(id) {
   }
 }
 
-
-async function giveMemberShip(id, user) {
+async function giveMemberShip(id) {
   const { rowCount } = await pool.query(
     `UPDATE users
      SET membership = 'member'
      WHERE id = $1`,
-    [id,]
+    [id]
   );
 
   if (rowCount === 0) {
-    throw new Error("User not Found.");
+    throw new Error("User not found.");
   }
 }
 
